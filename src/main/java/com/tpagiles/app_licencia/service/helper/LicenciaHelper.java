@@ -41,7 +41,8 @@ public class LicenciaHelper {
     public int calcularVigencia(Titular titular) {
         int edad = titular.getEdad();
         if (edad < 21) {
-            boolean yaTiene = licenciaRepository.existsByTitularAndClase(titular, ClaseLicencia.A) || licenciaRepository.existsByTitularAndClase(titular, ClaseLicencia.B);
+            boolean yaTiene = licenciaRepository.existsByTitularAndClase(titular, ClaseLicencia.A)
+                    || licenciaRepository.existsByTitularAndClase(titular, ClaseLicencia.B);
             return yaTiene ? 3 : 1;
         } else if (edad <= 46) {
             return 5;

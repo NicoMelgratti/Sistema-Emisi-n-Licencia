@@ -20,26 +20,38 @@ public class DataInitializer {
     @Bean
     public ApplicationRunner init(PasswordEncoder encoder) {
         return args -> {
-            if (!repo.existsByMail("admin@municipio.gob")) {
-                repo.save(new Usuario(
-                        null,
-                        "Administrador",
-                        "Sistema",
-                        "admin@municipio.gob",
-                        encoder.encode("admin123"),
-                        Set.of(Rol.SUPER_USER)
-                ));
-            }
-            if (!repo.existsByMail("operador@municipio.gob")) {
-                repo.save(new Usuario(
-                        null,
-                        "Operador",
-                        "Turno1",
-                        "operador@municipio.gob",
-                        encoder.encode("operador"),
-                        Set.of(Rol.OPERADOR)
-                ));
-            }
+            repo.findByMail("admin@municipio.gob").ifPresentOrElse(
+                u -> {
+                    u.setPassword(encoder.encode("admin123"));
+                    repo.save(u);
+                },
+                () -> {
+                    repo.save(new Usuario(
+                            null,
+                            "Administrador",
+                            "Sistema",
+                            "admin@municipio.gob",
+                            encoder.encode("admin123"),
+                            Set.of(Rol.SUPER_USER)
+                    ));
+                }
+            );
+            repo.findByMail("operador@municipio.gob").ifPresentOrElse(
+                u -> {
+                    u.setPassword(encoder.encode("operador"));
+                    repo.save(u);
+                },
+                () -> {
+                    repo.save(new Usuario(
+                            null,
+                            "Operador",
+                            "Turno1",
+                            "operador@municipio.gob",
+                            encoder.encode("operador"),
+                            Set.of(Rol.OPERADOR)
+                    ));
+                }
+            );
         };
     }
 }
